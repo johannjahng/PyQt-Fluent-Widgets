@@ -2,7 +2,7 @@
 from typing import Union
 import sys
 
-from PyQt5.QtCore import Qt, QSize, QRect, QRectF
+from PyQt5.QtCore import Qt, QSize, QRect, QRectF, QPoint
 from PyQt5.QtGui import QIcon, QPainter, QColor
 from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QApplication
 
@@ -15,6 +15,7 @@ from ..components.widgets.frameless_window import FramelessWindow
 from ..components.widgets.label import CaptionLabel
 from ..components.navigation import (NavigationInterface, NavigationBar, NavigationItemPosition,
                                      NavigationBarPushButton, NavigationTreeWidget)
+from ..components.navigation.navigation_panel import RouteKeyError
 from .stacked_widget import StackedWidget
 
 from qframelesswindow import TitleBar, TitleBarBase, TitleBarButton
@@ -147,7 +148,34 @@ class FluentWindowBase(FluentWidget):
         raise NotImplementedError
 
     def switchTo(self, interface: QWidget):
-        self.stackedWidget.setCurrentWidget(interface, popOut=False)
+        self.stackedWidget.setCurrentWidget(
+            interface, popOut=False, isBack=self._isAboveCurrentInterface(interface))
+
+    def _isAboveCurrentInterface(self, interface: QWidget):
+        """ whether the navigation item of `interface` is above the one of current interface """
+        current = self.stackedWidget.currentWidget()
+        if not (current and interface and self.navigationInterface):
+            return False
+
+        y = self._navigationItemY(interface)
+        currentY = self._navigationItemY(current)
+        return y is not None and currentY is not None and y < currentY
+
+    def _navigationItemY(self, interface: QWidget):
+        """ get the y coordinate of the visible navigation item which represents `interface` """
+        try:
+            item = self.navigationInterface.widget(interface.objectName())
+        except RouteKeyError:
+            return None
+
+        # the item may be hidden inside a collapsed tree, use its visible ancestor instead
+        while item and item is not self.navigationInterface and not item.isVisible():
+            item = item.parentWidget()
+
+        if not item or item is self.navigationInterface:
+            return None
+
+        return item.mapToGlobal(QPoint(0, 0)).y()
 
     def _onCurrentInterfaceChanged(self, index: int):
         widget = self.stackedWidget.widget(index)
