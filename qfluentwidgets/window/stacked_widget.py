@@ -40,18 +40,18 @@ class StackedWidget(QFrame):
     def widget(self, index: int):
         return self.view.widget(index)
 
-    def setCurrentWidget(self, widget, popOut=True):
+    def setCurrentWidget(self, widget, popOut=True, isBack=False):
         if isinstance(widget, QAbstractScrollArea):
             widget.verticalScrollBar().setValue(0)
 
         if not popOut:
-            self.view.setCurrentWidget(widget, duration=300)
+            self.view.setCurrentWidget(widget, duration=300, isBack=isBack)
         else:
             self.view.setCurrentWidget(
-                widget, True, False, 300, QEasingCurve.Type.InQuad)
+                widget, True, False, 300, QEasingCurve.Type.InQuad, isBack)
 
-    def setCurrentIndex(self, index, popOut=True):
-        self.setCurrentWidget(self.view.widget(index), popOut)
+    def setCurrentIndex(self, index, popOut=True, isBack=False):
+        self.setCurrentWidget(self.view.widget(index), popOut, isBack)
 
     def currentIndex(self):
         return self.view.currentIndex()

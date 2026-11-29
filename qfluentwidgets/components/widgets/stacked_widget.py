@@ -116,7 +116,7 @@ class PopUpAniStackedWidget(QStackedWidget):
         self.isAnimationEnabled = isEnabled
 
     def setCurrentIndex(self, index: int, needPopOut: bool = False, showNextWidgetDirectly: bool = True,
-                        duration: int = 250, easingCurve=QEasingCurve.OutQuad):
+                        duration: int = 250, easingCurve=QEasingCurve.OutQuad, isBack: bool = False):
         """ set current window to display
 
         Parameters
@@ -135,6 +135,9 @@ class PopUpAniStackedWidget(QStackedWidget):
 
         easingCurve: QEasingCurve
             the interpolation mode of animation
+
+        isBack: bool
+            whether to play the animation in the opposite direction
         """
         if index < 0 or index >= self.count():
             raise Exception(f'The index `{index}` is illegal')
@@ -161,13 +164,15 @@ class PopUpAniStackedWidget(QStackedWidget):
         ani = currentAniInfo.ani if needPopOut else nextAniInfo.ani
         self._ani = ani
 
+        sign = -1 if isBack else 1
+
         if needPopOut:
-            deltaX, deltaY = currentAniInfo.deltaX, currentAniInfo.deltaY
+            deltaX, deltaY = sign * currentAniInfo.deltaX, sign * currentAniInfo.deltaY
             pos = currentWidget.pos() + QPoint(deltaX, deltaY)
             self.__setAnimation(ani, currentWidget.pos(), pos, duration, easingCurve)
             nextWidget.setVisible(showNextWidgetDirectly)
         else:
-            deltaX, deltaY = nextAniInfo.deltaX, nextAniInfo.deltaY
+            deltaX, deltaY = sign * nextAniInfo.deltaX, sign * nextAniInfo.deltaY
             pos = nextWidget.pos() + QPoint(deltaX, deltaY)
             self.__setAnimation(ani, pos, QPoint(nextWidget.x(), 0), duration, easingCurve)
             super().setCurrentIndex(index)
@@ -178,7 +183,7 @@ class PopUpAniStackedWidget(QStackedWidget):
         self.aniStart.emit()
 
     def setCurrentWidget(self, widget, needPopOut: bool = False, showNextWidgetDirectly: bool = True,
-                         duration: int = 250, easingCurve=QEasingCurve.OutQuad):
+                         duration: int = 250, easingCurve=QEasingCurve.OutQuad, isBack: bool = False):
         """ set currect widget
 
         Parameters
@@ -197,9 +202,12 @@ class PopUpAniStackedWidget(QStackedWidget):
 
         easingCurve: QEasingCurve
             the interpolation mode of animation
+
+        isBack: bool
+            whether to play the animation in the opposite direction
         """
         self.setCurrentIndex(
-            self.indexOf(widget), needPopOut, showNextWidgetDirectly, duration, easingCurve)
+            self.indexOf(widget), needPopOut, showNextWidgetDirectly, duration, easingCurve, isBack)
 
     def __setAnimation(self, ani, startValue, endValue, duration, easingCurve=QEasingCurve.Linear):
         """ set the config of animation """
