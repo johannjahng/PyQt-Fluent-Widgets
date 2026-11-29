@@ -129,6 +129,9 @@ class FluentWindowBase(FluentWidget):
 
         FluentStyleSheet.FLUENT_WINDOW.apply(self.stackedWidget)
 
+        # the router also switches pages through the stacked widget, e.g. the back button
+        self.stackedWidget.setBackResolver(self._isAboveCurrentInterface)
+
     def addSubInterface(self, interface: QWidget, icon: Union[FluentIconBase, QIcon, str], text: str,
                         position=NavigationItemPosition.TOP):
         """ add sub interface """
@@ -148,8 +151,7 @@ class FluentWindowBase(FluentWidget):
         raise NotImplementedError
 
     def switchTo(self, interface: QWidget):
-        self.stackedWidget.setCurrentWidget(
-            interface, popOut=False, isBack=self._isAboveCurrentInterface(interface))
+        self.stackedWidget.setCurrentWidget(interface, popOut=False)
 
     def _isAboveCurrentInterface(self, interface: QWidget):
         """ whether the navigation item of `interface` is above the one of current interface """
